@@ -1,0 +1,2 @@
+window.GUNDAM_LEGACY_CATEGORY_BUCKETS=window.GUNDAM_LEGACY_CATEGORY_BUCKETS||{};
+window.GUNDAM_LEGACY_CATEGORY_BUCKETS["59905744cc9579"]={"name":"\u30ac\u30f3\u30c0\u30e0SS","items":[["2023","57567416","\u30b2\u30c3\u30bf\u30fc\u30ed\u30dc\u300c\u771f\u30fb\u30b2\u30c3\u30bf\u30fc\u30ed\u30dc\uff01\u300d\u30de\u30b8\u30f3\u30ac\u30fcZ\u300c\u30de\u30b8\u30f3\u30ab\u30a4\u30b6\u30fc\uff01\u300d\u30ac\u30f3\u30c0\u30e0\u300c\u300d"]]};

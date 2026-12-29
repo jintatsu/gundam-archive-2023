@@ -1,0 +1,15 @@
+{
+  "version": "2023-finish-v1",
+  "year": 2023,
+  "stats": {
+    "youtube_metadata_ok": 19,
+    "x_cards": 2857,
+    "x_skipped": 0,
+    "updated_html": 20873,
+    "split_articles": 8,
+    "youtube_cards": 279,
+    "unsafe_split_skipped": 7,
+    "new_continuations": 8
+  },
+  "checked_ok": true
+}
