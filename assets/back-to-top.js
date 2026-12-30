@@ -552,3 +552,110 @@
   }
 })();
 /* GUNDAM_LEGACY_COPYRIGHT_NOTICE_END */
+
+/* GL_SOURCE_HIDE_COPY_GUARD_BEGIN v1 */
+(function () {
+  'use strict';
+  function initSourceAndCopyGuard() {
+    if (!document.body || document.documentElement.hasAttribute('data-gl-source-guard')) return;
+    document.documentElement.setAttribute('data-gl-source-guard', 'v1');
+
+    var style = document.createElement('style');
+    style.textContent =
+      '.gl-hidden-source-credit{display:none!important}' +
+      ' .article-body-inner,.article-body-more,.article-body .res_body,.article-body .t_b{' +
+      '-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}' +
+      ' @media print{.article-body-inner,.article-body-more,.article-body .res_body,.article-body .t_b{' +
+      '-webkit-user-select:text!important;user-select:text!important}}';
+    document.head.appendChild(style);
+
+    var allBodies = document.querySelectorAll('.article-body-inner,.article-body-more');
+    function compact(s) { return (s || '').replace(/\u00a0/g, ' ').replace(/[\t\r\n　 ]+/g, ' ').trim(); }
+    var urlRE = /https?\s*:\s*\/\s*\/[^\s<>"'\u3000]+/gi;
+    var forumRE = /(?:2chan\.net|2ch\.(?:net|sc)|5ch\.net|open2ch\.net)/i;
+    var creditStartRE = /^(?:・\s*)?(?:引用元|引用先|引用\s*[:：]|出典\s*[:：]?|参照元|転載元|元スレ|おーぷん[２2]ちゃんねるより|[２2]ちゃんねるより)/i;
+
+    function isSourceOnly(node) {
+      if (!node || node.nodeType !== 1) return false;
+      var t = compact(node.textContent || '');
+      if (!t || t.length > 450) return false;
+      urlRE.lastIndex = 0;
+      var urls = t.match(urlRE);
+      if (!urls || urls.length > 4) return false;
+      var rest = compact(t.replace(urlRE, ' '));
+      // A dedicated citation footer, never arbitrary prose or discussion links.
+      rest = rest.replace(/^(?:・\s*)?(?:引用元|引用先|引用|出典|参照元|転載元|元スレ)\s*[:：]?\s*/i, '');
+      rest = rest.replace(/^(?:おーぷん[２2]ちゃんねる|[２2]ちゃんねる|[５5]ちゃんねる)\s*より\s*/i, '');
+      rest = rest.replace(/\s*より\s*$/i, '');
+      rest = rest.replace(/[\s\u3000・:：,，。．\(\)（）\[\]「」『』\-―—|]+/g, '');
+      if (rest) return false;
+      // Link-only notes are removed only when posted as right-aligned forum credits.
+      var original = compact(node.textContent || '');
+      var labeled = creditStartRE.test(original);
+      var right = node.matches('div[align="right"],div[style*="text-align: right"],div[style*="text-align:right"]');
+      var inRight = !!node.closest('div[align="right"],div[style*="text-align: right"],div[style*="text-align:right"]');
+      return labeled || ((right || inRight) && urls.every(function (u) { return forumRE.test(u); }));
+    }
+
+    function shouldConsiderText(s) {
+      return /引用元|引用\s*[:：]|転載元|参照元|元スレ|おーぷん[２2]ちゃんねるより|https?\s*:\s*\/\s*\//i.test(s || '');
+    }
+    function hideSourceBlock(leaf, root) {
+      var cur = leaf.parentElement;
+      var chosen = null;
+      var depth = 0;
+      while (cur && cur !== root && depth < 12) {
+        if (cur.matches && cur.matches('div,span,p,small') && isSourceOnly(cur)) {
+          chosen = cur;
+        }
+        cur = cur.parentElement;
+        depth++;
+      }
+      if (chosen) {
+        chosen.classList.add('gl-hidden-source-credit');
+        chosen.setAttribute('aria-hidden', 'true');
+        // Hide adjacent purely decorative line breaks without touching article content.
+        var sibling = chosen.nextSibling;
+        var trimCount = 0;
+        while (sibling && trimCount < 2 && sibling.nodeType === 1 && sibling.tagName === 'BR') {
+          var next = sibling.nextSibling;
+          sibling.classList.add('gl-hidden-source-credit');
+          sibling = next;
+          trimCount++;
+        }
+      }
+    }
+    Array.prototype.forEach.call(allBodies, function (root) {
+      // Avoid walking nested article areas twice.
+      if (root.parentElement && root.parentElement.closest('.article-body-inner,.article-body-more')) return;
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      var matches = [];
+      while (walker.nextNode()) {
+        if (shouldConsiderText(walker.currentNode.nodeValue)) matches.push(walker.currentNode);
+      }
+      matches.forEach(function (node) { hideSourceBlock(node, root); });
+    });
+
+    function isArticleBodyTarget(target) {
+      return target && target.nodeType === 1 && !!target.closest('.article-body-inner,.article-body-more');
+    }
+    document.addEventListener('contextmenu', function (event) {
+      if (isArticleBodyTarget(event.target)) event.preventDefault();
+    }, true);
+    document.addEventListener('dragstart', function (event) {
+      if (isArticleBodyTarget(event.target)) event.preventDefault();
+    }, true);
+    document.addEventListener('copy', function (event) {
+      var sel = window.getSelection && window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.anchorNode) return;
+      var base = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
+      if (isArticleBodyTarget(base)) event.preventDefault();
+    }, true);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSourceAndCopyGuard, {once: true});
+  } else {
+    initSourceAndCopyGuard();
+  }
+})();
+/* GL_SOURCE_HIDE_COPY_GUARD_END v1 */
