@@ -694,8 +694,10 @@
     Array.prototype.forEach.call(bodies, function (articleBody) {
       var root = articleBody.querySelector('.article-body-inner,.article-body-more');
       if (!root) return;
-      var heads = root.querySelectorAll('.t_h,.res_name');
-      var responses = root.querySelectorAll('.t_b,.res_body');
+      var heads = root.querySelectorAll('.t_h');
+if (!heads.length) heads = root.querySelectorAll('.res_name');
+      var responses = root.querySelectorAll('.t_b');
+if (!responses.length) responses = root.querySelectorAll('.res_body');
       if (!responses.length) return;
       var last = responses[responses.length - 1];
       // Keep the last-response adjustment on pages with a direct comment-only link.
